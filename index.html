@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitIsle — Git 冒险岛</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Pages are switched by router.js (hash routes, works from file://) -->
+  <section id="page-welcome" class="page" hidden></section>
+  <section id="page-map" class="page" hidden></section>
+  <section id="page-codex" class="page" hidden></section>
+  <section id="page-sandbox" class="page" hidden></section>
+
+  <!-- Level page: top bar · quest card (30%) + stage (70%) · action bar -->
+  <section id="page-level" class="page" hidden>
+    <header class="topbar level-top">
+      <a class="btn btn-ghost" href="#/map">← Map</a>
+      <div class="topbar-title">
+        <div class="eyebrow" id="lvChapter"></div>
+        <h1 id="lvTitle"></h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="moves" id="lvMoves"></span>
+        <span class="stars-live" id="lvStars"></span>
+        <button class="btn btn-ghost" id="btnHint">💡 Hint</button>
+        <button class="btn btn-ghost" id="btnRetry">↺ Retry</button>
+      </div>
+    </header>
+
+    <div class="level-body">
+      <aside class="quest-card">
+        <div class="mentor">
+          <div class="owl" id="owl" aria-hidden="true">🦉</div>
+          <div>
+            <div class="mentor-name">Gitty</div>
+            <div class="bubble" id="coachBubble" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="goals">
+          <h3>🎯 Goals</h3>
+          <ul id="goalList"></ul>
+        </div>
+        <details class="concept" open>
+          <summary>📖 New in this level</summary>
+          <div id="conceptBox"></div>
+        </details>
+      </aside>
+      <main class="stage" id="stage"></main>
+    </div>
+
+    <footer class="action-bar">
+      <div class="action-buttons" id="actionButtons"></div>
+      <div class="terminal" id="terminal" hidden>
+        <div class="term-log" id="termLog"></div>
+        <div class="term-row">
+          <span class="mono prompt">$</span>
+          <input id="termInput" class="mono" autocomplete="off" spellcheck="false" aria-label="Type a git command" />
+          <span class="term-bonus" id="termBonus">⌨️ Type it yourself for the 3rd ★</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+  <div class="spot-overlay" aria-hidden="true"></div>
+
+  <script src="./gitEngine.js"></script>
+  <script src="./levels.js"></script>
+  <script src="./coach.js"></script>
+  <script src="./stage.js"></script>
+  <script src="./game.js"></script>
+  <script src="./sandbox.js"></script>
+  <script src="./router.js"></script>
+</body>
+</html>

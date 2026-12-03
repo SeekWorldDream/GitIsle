@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git 可视化交互演示系统 — 项目上传、分支建立与合并全流程</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏：品牌 + 剧本步进演示控制器 -->
+  <header class="top-header">
+    <div class="brand-area">
+      <div class="brand-icon">Git</div>
+      <div>
+        <div class="brand-title">Git 可视化交互演示系统</div>
+        <div class="brand-subtitle">项目四区上传流转 · 分支建立与三方合并 DAG 动态沙盒</div>
+      </div>
+    </div>
+
+    <div class="storybook-bar">
+      <select id="storybookSelect" class="storybook-select" title="选择预设演示剧本"></select>
+      <span id="stepBadge" class="step-badge">准备就绪</span>
+      <button id="btnPrevStep" class="btn" title="回退上一步">⬅ 上一步</button>
+      <button id="btnNextStep" class="btn btn-primary" title="执行剧本下一步">下一步 ➡</button>
+      <button id="btnAutoPlay" class="btn btn-emerald" title="自动连续播放剧本">▶ 自动播放剧本</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="btnQuickTemplate" class="btn btn-purple" title="一键生成已初始化并带首次提交的沙盒">⚡ 快速自由沙盒</button>
+      <button id="btnReset" class="btn btn-rose" title="清空重置到最初始状态">↺ 重置</button>
+    </div>
+  </header>
+
+  <!-- 实时 Git 底层原理讲解横幅 -->
+  <section class="explain-banner">
+    <div class="explain-left">
+      <span id="explainCmdPill" class="explain-cmd-pill mono">$ git init</span>
+      <div class="explain-text-box">
+        <div id="explainTitle" class="explain-title">欢迎使用 Git 可视化演示沙盒</div>
+        <div id="explainDetail" class="explain-detail">点击顶部【下一步】体验完整项目上传与分支合并流程，或直接在下方操作台点击命令按钮。</div>
+      </div>
+    </div>
+    <div class="head-indicator-box">
+      <span id="headStatusText" style="font-size:12.5px;"></span>
+    </div>
+  </section>
+
+  <!-- 核心可视化主工作区：左侧四区流转 + 右侧分支拓扑图 -->
+  <main class="main-workspace">
+    <!-- 左侧：四大区域流转视图（工作区 -> 暂存区 -> 本地仓库 -> 远程仓库） -->
+    <section class="four-zones-panel">
+      <div class="panel-header">
+        <span>📦 项目文件四区流转视图（演示项目如何打包与上传）</span>
+        <span style="font-size:11px;color:#94a3b8;">Working ➔ Staging ➔ Local ➔ Remote</span>
+      </div>
+
+      <div class="zones-grid">
+        <!-- 1. 工作区 -->
+        <div id="colWorking" class="zone-column">
+          <div class="zone-header">
+            <div class="zone-title" style="color:#fbbf24;">
+              <span>1. 工作区</span>
+              <span id="countWorking" class="file-badge badge-untracked">0</span>
+            </div>
+            <div class="zone-subtitle">Working Directory</div>
+            <span class="zone-arrow-hint mono">git add ➔</span>
+          </div>
+          <div id="zoneWorkingBody" class="zone-body"></div>
+        </div>
+
+        <!-- 2. 暂存区 -->
+        <div id="colStaging" class="zone-column">
+          <div class="zone-header">
+            <div class="zone-title" style="color:#34d399;">
+              <span>2. 暂存区</span>
+              <span id="countStaging" class="file-badge badge-staged">0</span>
+            </div>
+            <div class="zone-subtitle">Staging Area (Index)</div>
+            <span class="zone-arrow-hint mono">git commit ➔</span>
+          </div>
+          <div id="zoneStagingBody" class="zone-body"></div>
+        </div>
+
+        <!-- 3. 本地仓库 -->
+        <div id="colLocal" class="zone-column">
+          <div class="zone-header">
+            <div class="zone-title" style="color:#38bdf8;">
+              <span>3. 本地仓库</span>
+              <span id="countLocal" class="file-badge badge-commit">0</span>
+            </div>
+            <div class="zone-subtitle">Local Repo (.git)</div>
+            <span class="zone-arrow-hint mono">git push ➔</span>
+          </div>
+          <div id="zoneLocalBody" class="zone-body"></div>
+        </div>
+
+        <!-- 4. 远程仓库 -->
+        <div id="colRemote" class="zone-column">
+          <div class="zone-header">
+            <div class="zone-title" style="color:#c084fc;">
+              <span>4. 远程仓库</span>
+              <span id="countRemote" class="file-badge badge-remote">0</span>
+            </div>
+            <div class="zone-subtitle">Remote (GitHub/Origin)</div>
+            <span class="zone-arrow-hint mono">⬅ git pull</span>
+          </div>
+          <div id="zoneRemoteBody" class="zone-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：SVG 分支与提交拓扑图 DAG -->
+    <section class="dag-panel">
+      <div class="panel-header">
+        <span>🌿 分支建立与合并拓扑图 (Commit DAG & Pointers)</span>
+        <div id="dagLegend" class="dag-legend"></div>
+      </div>
+
+      <div class="dag-canvas-container">
+        <svg id="dagSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- 节点快照检查器 -->
+      <div id="commitInspector" class="commit-inspector" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- 底部：可视化快捷操作台 + 伪终端命令行 -->
+  <footer class="bottom-console">
+    <!-- 左下：主流 Git 函数分组按钮 -->
+    <div class="quick-actions-area">
+      <!-- 第一行：初始化与文件暂存提交 -->
+      <div class="action-group-row">
+        <span class="group-label">① 暂存与提交</span>
+        <button id="btnGitInit" class="btn mono">git init</button>
+        <input id="inputNewFile" class="inline-input mono" style="width:120px;" value="src/auth.js" placeholder="文件名" />
+        <button id="btnTouchFile" class="btn btn-amber">✏️ 新建/修改文件</button>
+        <button id="btnGitAddAll" class="btn btn-emerald mono">git add .</button>
+        <input id="inputCommitMsg" class="inline-input" style="width:155px;" value="feat: add new module" placeholder="提交说明" />
+        <button id="btnGitCommit" class="btn btn-primary mono">git commit -m</button>
+      </div>
+
+      <!-- 第二行：分支建立、切换与合并 -->
+      <div class="action-group-row">
+        <span class="group-label">② 分支与合并</span>
+        <input id="inputBranchName" class="inline-input mono" style="width:115px;" value="feature/auth" placeholder="新分支名" />
+        <button id="btnCreateBranch" class="btn btn-emerald mono" title="创建并立即切换到新分支">git checkout -b</button>
+        <button id="btnOnlyBranch" class="btn mono" title="仅创建分支指针，不切换 HEAD">git branch</button>
+
+        <select id="selectCheckoutBranch" class="storybook-select mono" style="padding:4px 8px;"></select>
+        <button id="btnSwitchBranch" class="btn mono">git checkout 切换</button>
+
+        <select id="selectMergeBranch" class="storybook-select mono" style="padding:4px 8px;"></select>
+        <button id="btnMergeBranch" class="btn btn-purple mono">git merge 合并</button>
+      </div>
+
+      <!-- 第三行：远程上传、拉取与版本回退 -->
+      <div class="action-group-row">
+        <span class="group-label">③ 远程与回滚</span>
+        <button id="btnGitRemote" class="btn mono">git remote add</button>
+        <button id="btnGitPush" class="btn btn-purple mono">☁️ git push 上传远端</button>
+        <button id="btnSimRemote" class="btn btn-amber" title="模拟团队其他成员向远程仓库推送了新代码">👥 模拟队友推送远端</button>
+        <button id="btnGitPull" class="btn btn-emerald mono">⬇️ git pull 拉取更新</button>
+        <button id="btnGitReset" class="btn btn-rose mono" title="回退当前分支到上一个提交节点">⏪ git reset --hard HEAD~1</button>
+      </div>
+    </div>
+
+    <!-- 右下：伪终端命令行与实时输出日志 -->
+    <div class="terminal-area">
+      <div id="terminalLogs" class="terminal-logs"></div>
+      <div class="terminal-input-row">
+        <span class="prompt-symbol mono">git-demo $</span>
+        <input
+          id="terminalInput"
+          class="terminal-input mono"
+          type="text"
+          placeholder="输入 Git 命令回车执行 (如: git checkout -b dev, git add ., git commit -m 'msg', git merge dev, git push)..."
+        />
+      </div>
+    </div>
+  </footer>
+
+  <script src="./gitEngine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
